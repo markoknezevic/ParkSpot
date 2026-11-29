@@ -40,6 +40,21 @@ class ParkingKnowledgeService:
             raise HTTPException(status_code=404, detail="Parking document not found")
         return document
 
+    async def update_document(self, document_id: int, data: ParkingDocumentCreate) -> ParkingDocument:
+        await run_in_threadpool(self.get_document, document_id)
+        embedding = await self._embeddings.embed(data.embedding_text)
+        document = await run_in_threadpool(
+            self._repository.update,
+            document_id,
+            title=data.title,
+            content=data.content,
+            embedding_model=self._embeddings.model,
+            embedding=embedding,
+        )
+        if document is None:
+            raise HTTPException(status_code=404, detail="Parking document not found")
+        return document
+
     async def search_knowledge(self, data: ParkingKnowledgeSearch) -> list[ParkingKnowledgeMatch]:
         embedding = await self._embeddings.embed(data.query, is_query=True)
         matches = await run_in_threadpool(

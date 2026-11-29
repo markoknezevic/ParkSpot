@@ -3,6 +3,7 @@ import { useAuth0 } from '@auth0/auth0-react'
 import { Link, NavLink, Route, Routes } from 'react-router-dom'
 import ParkingLotsPage from './pages/ParkingLotsPage.jsx'
 import ParkingLotDetailsPage from './pages/ParkingLotDetailsPage.jsx'
+import ParkingKnowledgePage from './pages/ParkingKnowledgePage.jsx'
 
 import ProfilePage from './pages/ProfilePage.jsx'
 
@@ -48,6 +49,12 @@ function App() {
             </NavLink>
             <NavLink
               className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
+              to="/parking-knowledge"
+            >
+              Parking knowledge
+            </NavLink>
+            <NavLink
+              className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
               to="/profile"
             >
               Profile
@@ -86,6 +93,7 @@ function App() {
         </main>
       ) : isAuthenticated ? <Routes>
         <Route path="/profile" element={<ProfilePage key={user?.sub} />} />
+        <Route path="/parking-knowledge" element={<ParkingKnowledgePage key={user?.sub} />} />
         <Route path="/" element={<ParkingLotsPage />} />
         <Route
           path="/parking-lots/:parkingLotId"

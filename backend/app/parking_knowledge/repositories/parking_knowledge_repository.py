@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import and_, case, func, select
+from sqlalchemy import and_, case, func, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, defer
 
@@ -43,6 +43,24 @@ class ParkingKnowledgeRepository:
             .where(ParkingDocument.id == document_id)
         )
         return self._session.scalar(statement)
+
+    def update(
+        self, document_id: int, *, title: str, content: str, embedding_model: str, embedding: list[float]
+    ) -> ParkingDocument | None:
+        statement = (
+            update(ParkingDocument)
+            .where(ParkingDocument.id == document_id)
+            .values(title=title, content=content, embedding_model=embedding_model, embedding=embedding)
+            .returning(ParkingDocument)
+            .execution_options(populate_existing=True)
+        )
+        try:
+            document = self._session.scalar(statement)
+            self._session.commit()
+        except SQLAlchemyError:
+            self._session.rollback()
+            raise
+        return document
 
     def search(self, embedding: list[float], embedding_model: str, limit: int, min_similarity: float) -> list[dict]:
         # CASE prevents PostgreSQL from evaluating cosine distance on legacy
