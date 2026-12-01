@@ -814,3 +814,77 @@ tbody tr:hover {
 .profile-form button {
   justify-self: start;
 }
+
+.knowledge-document,
+.knowledge-pagination,
+.knowledge-notice {
+  padding: 20px clamp(16px, 4vw, 28px);
+}
+
+.knowledge-document + .knowledge-document,
+.knowledge-pagination {
+  border-top: 1px solid #e7ece9;
+}
+
+.knowledge-document__header,
+.knowledge-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.knowledge-document__header h3 {
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.knowledge-document__content {
+  margin: 12px 0 0;
+  color: #445149;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.knowledge-form,
+.knowledge-form label {
+  display: grid;
+  gap: 8px;
+}
+
+.knowledge-form {
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.knowledge-form label {
+  font-weight: 650;
+}
+
+.knowledge-form input,
+.knowledge-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #bacbc1;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.knowledge-form textarea {
+  resize: vertical;
+}
+
+.knowledge-form__error {
+  margin: 0;
+  color: #b33c2f;
+}
+
+.knowledge-notice {
+  margin: 0;
+  background: #edf8f2;
+  color: #126c48;
+}

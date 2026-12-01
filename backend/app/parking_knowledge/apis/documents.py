@@ -61,6 +61,19 @@ def get_document(
     return service.get_document(document_id)
 
 
+@router.put(
+    "/documents/{document_id}",
+    response_model=ParkingDocumentResponse,
+    responses={404: {"description": "Parking document not found"}, **EMBEDDING_ERRORS},
+)
+async def update_document(
+    document_id: Annotated[int, Path(gt=0)],
+    data: ParkingDocumentCreate,
+    service: Annotated[ParkingKnowledgeService, Depends(ParkingKnowledgeService)],
+) -> ParkingDocument:
+    return await service.update_document(document_id, data)
+
+
 @router.post("/search", response_model=list[ParkingKnowledgeMatch], responses=EMBEDDING_ERRORS)
 async def search_knowledge(
     data: ParkingKnowledgeSearch,
