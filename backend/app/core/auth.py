@@ -10,8 +10,9 @@ from sqlalchemy.orm import Session
 
 from app.core.config import AUTH0_AUDIENCE, AUTH0_DOMAIN
 from app.core.database import get_db
+from app.core.enums.role import RoleSlug
 from app.core.http_client import get_http_client
-from app.models import User
+from app.models import Role, User
 
 
 auth0 = Auth0FastAPI(
@@ -76,11 +77,19 @@ async def require_registered_user(
         User.auth_issuer == issuer, User.auth_subject == subject
     )
     user = db.scalar(query)
+    if user is not None and user.role_id is not None:
+        return user
+
+    customer = db.scalar(select(Role).where(Role.slug == RoleSlug.CUSTOMER.value))
+    if customer is None:
+        raise HTTPException(status_code=500, detail="Customer role is missing")
     if user is not None:
+        user.role = customer
+        db.commit()
         return user
 
     email = await fetch_auth0_email(client, credentials.credentials, subject)
-    user = User(auth_issuer=issuer, auth_subject=subject, email=email)
+    user = User(auth_issuer=issuer, auth_subject=subject, email=email, role=customer)
     db.add(user)
     try:
         db.commit()
