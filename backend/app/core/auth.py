@@ -101,3 +101,9 @@ async def require_registered_user(
             return existing_user
         raise
     return user
+
+
+def require_admin(current_user: User = Depends(require_registered_user)) -> User:
+    if current_user.role is None or current_user.role.slug != RoleSlug.ADMIN.value:
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return current_user

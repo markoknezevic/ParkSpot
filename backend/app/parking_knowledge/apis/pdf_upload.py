@@ -4,13 +4,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 
-from app.core.auth import require_registered_user
+from app.core.auth import require_admin
 from app.parking_knowledge.services import ParkingKnowledgeService
 
 router = APIRouter(
     prefix="/parking-knowledge",
     tags=["parking-knowledge"],
-    dependencies=[Depends(require_registered_user)],
+    dependencies=[Depends(require_admin)],
 )
 
 
