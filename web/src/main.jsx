@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Auth0Provider } from '@auth0/auth0-react'
 import { BrowserRouter } from 'react-router-dom'
+import { UserProvider } from './UserContext.jsx'
 import App from './App.jsx'
 import './styles.css'
 
@@ -16,7 +17,9 @@ createRoot(document.getElementById('root')).render(
       }}
     >
       <BrowserRouter>
-        <App />
+        <UserProvider>
+          <App />
+        </UserProvider>
       </BrowserRouter>
     </Auth0Provider>
   </StrictMode>,

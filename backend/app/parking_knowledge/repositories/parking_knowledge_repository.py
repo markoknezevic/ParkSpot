@@ -19,11 +19,6 @@ class ParkingKnowledgeRepository:
     def create(self, title: str, content: str, embedding_model: str, embedding: list[float]) -> ParkingDocument:
         document = ParkingDocument(title=title, content=content, embedding_model=embedding_model, embedding=embedding)
         self._session.add(document)
-        try:
-            self._session.commit()
-        except SQLAlchemyError:
-            self._session.rollback()
-            raise
         return document
 
     def list_documents(self, limit: int, offset: int) -> Sequence[ParkingDocument]:

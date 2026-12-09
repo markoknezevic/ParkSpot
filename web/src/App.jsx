@@ -1,13 +1,22 @@
+import { useCurrentUser } from './UserContext.jsx'
 import { useState } from 'react'
 import { useAuth0 } from '@auth0/auth0-react'
-import { Link, NavLink, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom'
 import ParkingLotsPage from './pages/ParkingLotsPage.jsx'
 import ParkingLotDetailsPage from './pages/ParkingLotDetailsPage.jsx'
 import ParkingKnowledgePage from './pages/ParkingKnowledgePage.jsx'
 
 import ProfilePage from './pages/ProfilePage.jsx'
 
+function AdminRoute({ children }) {
+  const { isAdmin, isLoading, error } = useCurrentUser()
+  if (isLoading) return <p role="status">Checking access...</p>
+  if (error) return <p role="alert">{error}</p>
+  return isAdmin ? children : <Navigate to="/" replace />
+}
+
 function App() {
+  const { isAdmin } = useCurrentUser()
   const { isLoading, isAuthenticated, error, loginWithRedirect, logout, user } = useAuth0()
   const [actionError, setActionError] = useState(null)
   const [isRedirecting, setIsRedirecting] = useState(false)
@@ -47,12 +56,14 @@ function App() {
             >
               Parking lots
             </NavLink>
-            <NavLink
-              className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
-              to="/parking-knowledge"
-            >
-              Parking knowledge
-            </NavLink>
+            {isAdmin && (
+              <NavLink
+                className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
+                to="/parking-knowledge"
+              >
+                Parking knowledge
+              </NavLink>
+            )}
             <NavLink
               className={({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`}
               to="/profile"
@@ -93,7 +104,7 @@ function App() {
         </main>
       ) : isAuthenticated ? <Routes>
         <Route path="/profile" element={<ProfilePage key={user?.sub} />} />
-        <Route path="/parking-knowledge" element={<ParkingKnowledgePage key={user?.sub} />} />
+        <Route path="/parking-knowledge" element={<AdminRoute><ParkingKnowledgePage /></AdminRoute>} />
         <Route path="/" element={<ParkingLotsPage />} />
         <Route
           path="/parking-lots/:parkingLotId"
