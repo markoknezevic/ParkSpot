@@ -45,3 +45,13 @@ class ParkingLotSchema(ResponseSchema):
     id: int
     name: str
     parking_spots: list[ParkingSpotSchema] = Field(default_factory=list)
+
+
+class ParkingSpotReservationSchema(ResponseSchema):
+    """Serialize the result of reserving a parking spot."""
+
+    parking_spot_id: int
+    parking_lot_id: int
+    number: int
+    level: int | None = None
+    status: SpotStatusSchema

@@ -6,16 +6,21 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, status
 from sqlalchemy.engine import RowMapping
 
+from app.core.enums.spot_status import SpotStatusSlug
+from app.core.unit_of_work import UnitOfWork
 from app.models import ParkingLot
 from app.parking.repositories import ParkingRepository
+from app.parking.schemas import ParkingSpotReservationSchema, SpotStatusSchema
 
 
 class ParkingService:
     def __init__(
         self,
         repository: Annotated[ParkingRepository, Depends(ParkingRepository)],
+        uow: Annotated[UnitOfWork, Depends(UnitOfWork)],
     ) -> None:
         self._repository = repository
+        self._uow = uow
 
     def get_parking_lots(self) -> Sequence[ParkingLot]:
         return self._repository.get_parking_lots()
@@ -29,6 +34,42 @@ class ParkingService:
             )
 
         return parking_lot
+
+    def reserve_parking_spot(self, parking_spot_id: int) -> ParkingSpotReservationSchema:
+        """Mark a free spot as pending.
+
+        The spot row is locked first, so concurrent reservations of the same spot
+        run one after another and only the first one sees it as free.
+        """
+        try:
+            spot = self._repository.lock_parking_spot(parking_spot_id)
+            if spot is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Parking spot not found",
+                )
+
+            latest_status = self._repository.get_latest_status(spot.id)
+            if latest_status is None or latest_status.slug != SpotStatusSlug.FREE.value:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Parking spot is not free",
+                )
+
+            pending = self._repository.get_spot_status(SpotStatusSlug.PENDING)
+            self._repository.add_spot_status(spot.id, pending.id)
+        except Exception:
+            self._uow.rollback()
+            raise
+        self._uow.commit()
+
+        return ParkingSpotReservationSchema(
+            parking_spot_id=spot.id,
+            parking_lot_id=spot.parking_lot_id,
+            number=spot.number,
+            level=spot.level,
+            status=SpotStatusSchema.model_validate(pending),
+        )
 
     def get_parking_availability(self, level: int | None = None, parking_lot_name: str | None = None) -> Sequence[RowMapping]:
         """Return free, taken and pending counts by lot and level."""
